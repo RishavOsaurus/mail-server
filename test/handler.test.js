@@ -149,3 +149,30 @@ test('responses are never cached and never contain secrets', async () => {
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.ok(!JSON.stringify(r).includes(SECRET));
 });
+
+test('a daily summary carries two numbers and is emailed once', async () => {
+  const { handler, sent } = setup();
+  const r = await call(handler, { body: { id: 'summary_20261223', kind: 'summary', count: 4, waiting: 1 } });
+  assert.equal(r.status, 200);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].subject, /daily summary/);
+  assert.ok(sent[0].text.includes('last 24 hours: 4') && sent[0].text.includes('waiting for an alert: 1'));
+  assert.ok(sent[0].html.includes('last 24 hours: 4'));
+  const again = await call(handler, { body: { id: 'summary_20261223', kind: 'summary', count: 4, waiting: 1 } });
+  assert.equal(again.body.duplicate, true); assert.equal(sent.length, 1);
+});
+
+test('a summary with missing, negative or odd numbers is refused', async () => {
+  const { handler, sent } = setup();
+  for (const extra of [{}, { count: 1 }, { count: -1, waiting: 0 }, { count: 1.5, waiting: 0 }, { count: '3', waiting: 0 }, { count: 1e9, waiting: 0 }]) {
+    const r = await call(handler, { body: { id: 'summary_20261224', kind: 'summary', ...extra } });
+    assert.equal(r.status, 400, JSON.stringify(extra));
+  }
+  assert.equal(sent.length, 0);
+});
+
+test('numbers sent with an ordinary alert are ignored', async () => {
+  const { handler, sent } = setup();
+  await call(handler, { body: { id: 'req_numbersignored', kind: 'callback', count: 99, waiting: 99 } });
+  assert.ok(!sent[0].text.includes('99'));
+});
