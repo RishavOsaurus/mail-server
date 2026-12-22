@@ -1,4 +1,4 @@
-# lawgical-mail
+# mail-server
 
 A tiny function that emails the firm a short alert when the Lawgical website saves a new request.
 It is meant to be public: the code holds no secrets. Every secret lives in Vercel's Environment Variables.

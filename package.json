@@ -1,5 +1,5 @@
 {
-  "name": "lawgical-mail",
+  "name": "mail-server",
   "version": "1.0.0",
   "description": "Sends a short email alert when the Lawgical website saves a new request. Accepts only signed calls from the website.",
   "private": true,
