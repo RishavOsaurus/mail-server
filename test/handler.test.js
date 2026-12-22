@@ -37,6 +37,7 @@ test('a signed, valid call sends exactly one short email to the fixed address', 
   assert.match(sent[0].subject, /callback request/);
   assert.ok(sent[0].text.includes('req_0123456789'));
   assert.ok(sent[0].text.includes('https://example.com/admin'));
+  assert.match(sent[0].text, /Received: .*Nepal time/);
 });
 
 test('a wrong signature is refused and nothing is sent', async () => {
